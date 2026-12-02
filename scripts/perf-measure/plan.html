@@ -94,10 +94,23 @@ code{font-family:var(--f-mono);font-size:13px;background:var(--code-bg);padding:
           <tr><td>行動</td><td>2ページ目以降へ進んだ割合</td><td>GA4 の <code>page_view</code>（URL に <code>/page:2/</code> を含む）</td><td><span class="badge b-ok">計測済み</span></td></tr>
           <tr><td>行動</td><td>エンゲージメント率・平均エンゲージメント時間・スクロール</td><td>GA4 の標準指標と <code>scroll</code></td><td><span class="badge b-ok">計測済み</span></td></tr>
           <tr><td>行動</td><td>検索結果から AC詳細へ進んだ割合</td><td>GA4（検索ページの <code>ac_page_reach</code>）</td><td><span class="badge b-ok">計測済み</span></td></tr>
+          <tr><td>行動</td><td>検索結果で参加日・利用数を使ったあと、AC に着くまでの時間（mobile 中央値）と、次に AC へ進んだ割合</td><td>Sachie さんの「参加日・利用数フィルター検証」と同じ集計（BigQuery dm_ga4.g_vtjp）。リリース後の値を同じ方法で取る</td><td><span class="badge b-ok">リリース前の値あり</span></td></tr>
           <tr><td>行動</td><td>一覧が表示されるまで待った時間（実ユーザー）</td><td>GTM で計測タグを追加（下の「追加の仕込み」）</td><td><span class="badge b-todo">設計中</span></td></tr>
         </tbody>
       </table>
     </div>
+  </section>
+
+  <section class="box">
+    <h2>リリース前の値（検索の絞り込み）</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>区分</th><th>次に AC</th><th>次に検索結果</th><th>離脱</th><th>AC に着くまで（mobile 中央値）</th></tr></thead>
+      <tbody>
+        <tr><td>絞り込みなし（10/21 以降）</td><td class="n">44.3%</td><td class="n">18.4%</td><td class="n">12.6%</td><td class="n">26秒</td></tr>
+        <tr><td>参加日・利用数で絞り込み後</td><td class="n">48.2%</td><td class="n">20.8%</td><td class="n">9.4%</td><td class="n">35秒</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">出典：Sachie さん「参加日・利用数フィルター検証」（9/16〜11/24、BigQuery dm_ga4.g_vtjp、11/27 集計）。絞り込みの利用率は 11.0%（mobile 12.7%）。ブラウザ実測（10/29）では、検索結果の表示が指定なし 4.1〜5.5秒、参加日あり 6.7〜9.7秒。今回のリリースでは絞り込み結果はキャッシュしないため、この差は残る見込み（別チケットで調査予定）。</p>
   </section>
 
   <section class="box">
