@@ -1,212 +1,204 @@
 <title>キャッシュ改善 効果計測</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <style>
-/* Layout: one reading column; summary, then sections in the order the work happens (before release -> after release -> evaluation) */
-:root{
-  --bg:#f7f8fa; --surface:#fff; --fg:#1d2433; --muted:#5b6475; --line:#d9dee7;
-  --accent:#2f5d9e; --ok:#1f7a4d; --ok-bg:#e3f3ea; --warn:#9a5b00; --warn-bg:#fbf0dc; --todo:#5b6475; --todo-bg:#eef0f4;
-  --down:#b23a2e;
-  --code-bg:#f0f2f6;
-  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#12161d; --surface:#1a2029; --fg:#e4e8ef; --muted:#9aa3b2; --line:#2e3644;
-  --accent:#8db4ef; --ok:#6fd3a0; --ok-bg:#183326; --warn:#f0b45a; --warn-bg:#3a2a12; --todo:#9aa3b2; --todo-bg:#232a35;
-  --down:#f08a7e;
-  --code-bg:#222935; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#12161d; --surface:#1a2029; --fg:#e4e8ef; --muted:#9aa3b2; --line:#2e3644;
-  --accent:#8db4ef; --ok:#6fd3a0; --ok-bg:#183326; --warn:#f0b45a; --warn-bg:#3a2a12; --todo:#9aa3b2; --todo-bg:#232a35;
-  --down:#f08a7e;
-  --code-bg:#222935; color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.7}
-.wrap{max-width:980px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
-h1{font-size:26px;line-height:1.35;margin:0;text-wrap:balance}
-h2{font-size:18px;margin:0 0 10px}
-h3{font-size:15px;margin:0 0 6px}
+/* VOICE work report, read in a meeting
+   IDEA sports-federation results sheet: one sky band with the finding, then charts in rows
+   PICTURE slope chart of the AC transition rate, this year vs last year, across the release
+   COLOUR white ground, ink navy, sky band, orange for this year, grey for last year
+   TYPE Outfit for figures + Noto Sans JP for text
+   LAYOUT band with finding + 4 figures; big slope chart beside speed bars; 6 small multiples; next steps; details folded */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--mut:light-dark(#566579,#9fb0c4);
+  --sky:light-dark(#d9effb,#12304a);--line:light-dark(#d8e0ea,#243a52);--panel:light-dark(#f6f9fc,#102236);
+  --now:light-dark(#e8650c,#ff8a3d);--ly:light-dark(#9aa8b8,#6c7d92);--good:light-dark(#127a4a,#4fd393);--bad:light-dark(#c0392b,#ff7b6b);
+  --goodbg:light-dark(#e2f4ea,#143526);--badbg:light-dark(#fbe6e3,#3a1a16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+.hero{background:var(--sky);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,4vw,44px))}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.3;margin:0 0 4px}
+h3{font-size:16px;margin:0}
 p{margin:0}
-a{color:var(--accent)}
-.sub{color:var(--muted);font-size:14px}
-.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:10px;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-ul,ol{margin:0;padding-left:1.4em;display:grid;gap:4px}
-.tbl{overflow-x:auto}
+.meta{color:var(--mut);font-size:14px}
+.lead{font-size:clamp(18px,2vw,22px);font-weight:700;margin-top:18px;max-width:46em}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:20px}
+.fig1{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fig1 b{font:600 clamp(28px,3.4vw,38px)/1.1 Outfit,sans-serif;display:block;white-space:nowrap}
+.fig1 span{font-size:13px;color:var(--mut)}
+.up{color:var(--good)}.dn{color:var(--bad)}
+.row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:stretch}
+@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;align-content:start}
+.chart{position:relative;height:320px}
+.chart svg,.mini svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Noto Sans JP",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.speed{display:grid;gap:14px}
+.sp h3{font-size:14px;margin-bottom:4px}
+.bar{display:grid;grid-template-columns:3.2em 1fr 4.2em;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
+.bar div{height:14px;border-radius:3px}
+.bar em{font:600 14px Outfit,sans-serif;font-style:normal;color:var(--ink);text-align:right;white-space:nowrap}
+.grid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.grid6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid6{grid-template-columns:minmax(0,1fr)}}
+.mini{position:relative;height:120px}
+.net{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.net b{font:600 26px Outfit,sans-serif;white-space:nowrap}
+.badge{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.b-good{color:var(--good);background:var(--goodbg)}.b-bad{color:var(--bad);background:var(--badbg)}
+.note{font-size:13px;color:var(--mut)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+.steps .card b{font:600 15px "Noto Sans JP",sans-serif}
+details{border-top:1px solid var(--line);padding-block:12px}
+summary{cursor:pointer;font-weight:700}
+.scroll{overflow-x:auto;margin-top:10px}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--muted);white-space:nowrap}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td.down{color:var(--down);font-weight:700}
-.badge{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
-.b-ok{color:var(--ok);background:var(--ok-bg)}
-.b-warn{color:var(--warn);background:var(--warn-bg)}
-.b-todo{color:var(--todo);background:var(--todo-bg)}
-code{font-family:var(--f-mono);font-size:13px;background:var(--code-bg);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
-.note{font-size:13px;color:var(--muted)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
-.kpi{display:grid;gap:2px}
-.kpi b{font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
-.kpi span{font-size:13px;color:var(--muted)}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500;white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font-size:13px;overflow-wrap:anywhere}
+a{color:inherit}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
 </style>
 
-<div class="wrap">
-  <header style="display:grid;gap:8px">
-    <h1>キャッシュ改善 効果計測</h1>
-    <p class="sub">対象リリース：カテゴリー・検索ページの表示速度改善（本番 12/2（水）リリース済み）　/　関連チケット <a href="https://app.clickup.com/t/31108037/UX_DESIGN-390" target="_blank" rel="noopener">UX_DESIGN-390</a></p>
-  </header>
+<div class="band hero"><div class="in">
+  <h1>キャッシュ改善 効果計測</h1>
+  <p class="meta">リリース 12/2（水）／ 速報：リリース後4日間（12/3〜12/6）／ エリア版カテゴリー1ページ目／ <a href="https://app.clickup.com/t/31108037/UX_DESIGN-390" target="_blank" rel="noopener">UX_DESIGN-390</a></p>
+  <p class="lead">前年は12月に入ると AC詳細へ進む割合が下がった。今年はリリース後も下がっていない。</p>
+  <div class="figs">
+    <div class="fig1"><b class="up">+5.7pt</b><span>AC詳細へ進んだ割合（前年差し引き）</span></div>
+    <div class="fig1"><b class="up">+0.4pt</b><span>2ページ目へ進んだ割合（同）</span></div>
+    <div class="fig1"><b class="up">+0.20</b><span>1セッションのページ数（同）</span></div>
+    <div class="fig1"><b class="dn">-3.3pt</b><span>90%までスクロール（同）</span></div>
+  </div>
+</div></div>
 
-  <section class="box">
-    <h2>目的</h2>
-    <ul>
-      <li>速くなった結果、Traveler の動きがどう変わったかを、CVR より手前の指標で見る（AC詳細へ進む、2ページ目へ進む、一覧の下まで見る、離脱しない）</li>
-      <li>表示速度そのものは、リリース前後の数字を1回だけ示す</li>
-    </ul>
-  </section>
+<div class="band"><div class="in row">
+  <div class="card">
+    <h2>AC詳細へ進んだ割合</h2>
+    <div class="legend"><span><i style="background:var(--now)"></i>2026（リリースあり）</span><span><i style="background:var(--ly)"></i>2025（同じ曜日）</span></div>
+    <div class="chart" id="main"></div>
+    <p class="note">AC詳細へ進んだ回数 ÷ 表示回数。前＝11月最終週の木〜日、後＝12月第1週の木〜日。</p>
+  </div>
+  <div class="card speed">
+    <h2>表示速度</h2>
+    <div id="speed"></div>
+    <p class="note">Suki さんの計測（12/2、リリース直前）。改善後＝検証環境、改善前＝本番。絞り込みありはキャッシュの対象外。</p>
+  </div>
+</div></div>
 
-  <section class="box">
-    <h2>リリース後4日間の速報（12/3〜12/6）</h2>
-    <p>エリア版カテゴリー1ページ目では、前年は12月に入ると AC詳細へ進む割合が下がったのに対し、今年は横ばいを保っている。4日分なので、まだ判断はしない。</p>
-    <div class="tbl"><table>
-      <thead><tr><th>指標</th><th class="n">2026 前</th><th class="n">2026 後</th><th class="n">2026 差</th><th class="n">2025 差</th><th class="n">前年を差し引いた差</th></tr></thead>
-      <tbody>
-        <tr><td>AC詳細へ進んだ回数 ÷ 表示回数</td><td class="n">52.9%</td><td class="n">53.2%</td><td class="n">+0.3pt</td><td class="n">-5.4pt</td><td class="n">+5.7pt</td></tr>
-        <tr><td>2ページ目以降の表示 ÷ 1ページ目の表示</td><td class="n">5.0%</td><td class="n">5.3%</td><td class="n">+0.3pt</td><td class="n">-0.1pt</td><td class="n">+0.4pt</td></tr>
-        <tr><td>90%までスクロール ÷ 表示回数</td><td class="n">8.8%</td><td class="n">5.9%</td><td class="n down">-2.8pt</td><td class="n">+0.5pt</td><td class="n down">-3.3pt</td></tr>
-        <tr><td>直帰率（1ページ目が入口）</td><td class="n">38.4%</td><td class="n">42.5%</td><td class="n">+4.2pt</td><td class="n">+4.9pt</td><td class="n">-0.7pt</td></tr>
-        <tr><td>1セッションあたりのページ数</td><td class="n">2.68</td><td class="n">2.78</td><td class="n">+0.10</td><td class="n">-0.10</td><td class="n">+0.20</td></tr>
-        <tr><td>平均滞在時間</td><td class="n">3分59秒</td><td class="n">4分06秒</td><td class="n">+7秒</td><td class="n">-17秒</td><td class="n">+24秒</td></tr>
-        <tr><td>検索結果：AC詳細へ進んだ回数 ÷ 表示回数</td><td class="n">80.5%</td><td class="n">73.0%</td><td class="n down">-7.5pt</td><td class="n">–</td><td class="n">–</td></tr>
-      </tbody>
-    </table></div>
-    <ul>
-      <li>比べた期間：2026 前＝11/26〜11/29、後＝12/3〜12/6。前年は曜日をそろえて 2025 11/27〜11/30 と 12/4〜12/7（いずれも木〜日）</li>
-      <li>90%スクロールの減少は、理由を確認していない。一覧がすぐ出るようになり、下まで見る前に AC を押す人が増えた可能性と、ページの高さが変わって計測のされ方が変わった可能性がある（どちらも推定）</li>
-      <li>検索結果は、前年の値が12月に大きく跳ねており（4週間で AC詳細へ進んだ割合 49.0% → 62.7%）、差し引きに使えないため空欄にした。表示回数も 19,167 → 24,426 と増えていて、来ている人の構成が変わった可能性がある（推定）</li>
-    </ul>
-    <p class="note">GA4（Property 347074845）。サンプリングがかかった推計値を含む。</p>
-  </section>
+<div class="band" style="padding-top:0"><div class="in">
+  <h2>指標別の動き</h2>
+  <p class="meta" style="margin-bottom:14px">大きい数字は「今年の変化 − 前年の変化」。</p>
+  <div class="grid6" id="multi"></div>
+  <div class="card" style="margin-top:14px">
+    <div class="net"><h3>検索結果：AC詳細へ進んだ割合</h3><span class="badge b-bad">要確認</span></div>
+    <p><b style="font:600 22px Outfit,sans-serif">80.5% → 73.0%</b>　<span class="note">前年は12月に 49.0% → 62.7% と大きく動いており、差し引きに使えない。表示回数も 19,167 → 24,426 と増えている。</span></p>
+  </div>
+</div></div>
 
-  <section class="box">
-    <h2>エリア版カテゴリー 1ページ目の基準値（リリース前 11/4〜12/1）</h2>
-    <div class="kpis">
-      <div class="kpi"><b>1,018,612</b><span>表示回数</span></div>
-      <div class="kpi"><b>55.0%</b><span>AC詳細へ進んだ回数 ÷ 表示回数</span></div>
-      <div class="kpi"><b>4.2%</b><span>2ページ目以降の表示 ÷ 1ページ目の表示</span></div>
-      <div class="kpi"><b>6.1%</b><span>90%までスクロール ÷ 表示回数</span></div>
-      <div class="kpi"><b>32.8%</b><span>直帰率（1ページ目が入口のセッション）</span></div>
-    </div>
-    <p class="note">GA4（Property 347074845）。AC詳細へ進んだ回数は既存イベント <code>ac_page_reach</code>。</p>
-  </section>
+<div class="band" style="padding-top:0"><div class="in">
+  <h2>次の作業</h2>
+  <div class="steps" style="margin-top:12px">
+    <div class="card"><b>12/16 ごろ 中間確認</b><p class="note">2週間分で、前年の同じ2週と比べる。</p></div>
+    <div class="card"><b>スクロール減少の切り分け</b><p class="note">GTM でスクロール 25/50/75% と「何番目の AC が押されたか」を追加。AC カードとページ送りの HTML の目印が必要。</p></div>
+    <div class="card"><b>検索結果の低下の確認</b><p class="note">スマホと PC に分けて、どちらで下がっているかを見る。</p></div>
+  </div>
+</div></div>
 
-  <section>
-    <h2>比べ方</h2>
-    <div class="grid">
-      <div class="box"><h3>前後比較</h3><p>リリース前（11/4〜12/1）とリリース後（12/3〜12/30）の4週間ずつを比べる。どちらも水曜〜火曜の4週で、曜日はそろっている。</p></div>
-      <div class="box"><h3>前年の同じ時期の動きを差し引く</h3><p>12月は繁忙期に入り、数字が全体に動く。前年（2025年）の同じ2期間で各指標がどれだけ動いたかを取り、その分を差し引いて見る。</p></div>
-    </div>
-    <p class="note">当初は全国版カテゴリー（今回変わらないページ）を比較相手にする予定だった。全国版が入口のセッションは4週間で 1,313 件しかなく、比較には少なすぎるため、前年比較に切り替えた。</p>
-  </section>
-
-  <section class="box">
-    <h2>前年の同じ時期の動き（エリア版カテゴリー 1ページ目）</h2>
-    <div class="tbl"><table>
-      <thead><tr><th>指標</th><th class="n">2025 11/4〜12/1</th><th class="n">2025 12/3〜12/30</th><th class="n">差</th><th class="n">2026 リリース前</th></tr></thead>
-      <tbody>
-        <tr><td>表示回数</td><td class="n">1,208,909</td><td class="n">1,222,823</td><td class="n">+1.2%</td><td class="n">1,018,612</td></tr>
-        <tr><td>AC詳細へ進んだ回数 ÷ 表示回数</td><td class="n">58.6%</td><td class="n">52.0%</td><td class="n down">-6.6pt</td><td class="n">55.0%</td></tr>
-        <tr><td>2ページ目以降の表示 ÷ 1ページ目の表示</td><td class="n">3.7%</td><td class="n">3.3%</td><td class="n down">-0.4pt</td><td class="n">4.2%</td></tr>
-        <tr><td>90%までスクロール ÷ 表示回数</td><td class="n">6.5%</td><td class="n">5.9%</td><td class="n down">-0.6pt</td><td class="n">6.1%</td></tr>
-      </tbody>
-    </table></div>
-    <p class="note">前年は、何もしなくても12月にこれだけ下がっている。リリース後の値は「前年の下がり幅より小さく済んだか、上がったか」で見る。2025年の値は GA4 のサンプリングがかかった推計値。検索結果は前年12月に AC詳細へ進んだ割合が 49.0% → 62.7% と大きく跳ねていて、季節の動きとして差し引けないため載せていない。</p>
-  </section>
-
-  <section>
-    <h2>見るもの</h2>
-    <div class="box tbl">
-      <table>
-        <thead><tr><th>見たいこと</th><th>指標</th><th>取り方</th><th>状態</th></tr></thead>
-        <tbody>
-          <tr><td>AC詳細へ進むようになったか</td><td>AC詳細へ進んだ回数 ÷ 表示回数（1ページ目・2ページ目以降・検索）</td><td>GA4 の <code>ac_page_reach</code> ÷ <code>page_view</code>。AC詳細の「直前のページ」でも数えられる</td><td><span class="badge b-ok">取れる</span></td></tr>
-          <tr><td>2ページ目まで見るようになったか</td><td>2ページ目以降の表示 ÷ 1ページ目の表示</td><td>GA4 の <code>page_view</code>（URL に <code>/page:</code> を含む）</td><td><span class="badge b-ok">取れる</span></td></tr>
-          <tr><td>離脱が減ったか・回遊したか</td><td>直帰率、1セッションあたりのページ数、平均滞在時間</td><td>GA4 の標準指標（1ページ目が入口のセッション）</td><td><span class="badge b-ok">取れる</span></td></tr>
-          <tr><td>一覧の下の方まで見たか</td><td>90%までスクロールした割合</td><td>GA4 の <code>scroll</code>（90% の1点だけ）</td><td><span class="badge b-ok">取れる</span></td></tr>
-          <tr><td>一覧の途中までどれだけ見たか</td><td>25%・50%・75% までスクロールした割合</td><td>GTM でスクロール計測を追加</td><td><span class="badge b-todo">追加が必要</span></td></tr>
-          <tr><td>一覧の何番目の AC が押されたか</td><td>押された AC カードの順位</td><td>GTM で AC カードのクリックに順位を付けて送る</td><td><span class="badge b-todo">追加が必要</span></td></tr>
-          <tr><td>2ページ目へのボタンが押されたか</td><td>ページ送りのクリック数</td><td>GTM でページ送りのクリックを送る</td><td><span class="badge b-todo">追加が必要</span></td></tr>
-          <tr><td>検索の絞り込み後に AC へ進んだか</td><td>絞り込み後に AC に着くまでの時間（mobile 中央値）、次に AC へ進んだ割合</td><td>Sachie さんの「参加日・利用数フィルター検証」と同じ集計（BigQuery dm_ga4.g_vtjp）</td><td><span class="badge b-ok">リリース前の値あり</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="box">
-    <h2>リリース前の値（ページ別、11/4〜12/1）</h2>
-    <div class="tbl"><table>
-      <thead><tr><th>指標</th><th class="n">エリア版 1ページ目</th><th class="n">エリア版 2ページ目以降</th><th class="n">検索結果</th></tr></thead>
+<div class="band" style="padding-top:0"><div class="in">
+  <details><summary>比べ方</summary>
+    <p style="margin-top:8px">リリース前後の変化から、前年の同じ時期の変化を差し引く。12月は繁忙期で数値が全体に動くため。全国版カテゴリー（変更なし）は入口のセッションが4週間で 1,313 件と少なく、比較相手に使えなかった。数値は GA4（Property 347074845）。2025年分と4日間の値はサンプリングがかかった推計値。</p>
+  </details>
+  <details><summary>リリース前の基準値（11/4〜12/1）</summary>
+    <div class="scroll"><table>
+      <thead><tr><th>指標</th><th class="n">エリア版1ページ目</th><th class="n">2ページ目以降</th><th class="n">検索結果</th></tr></thead>
       <tbody>
         <tr><td>表示回数</td><td class="n">1,018,612</td><td class="n">43,051</td><td class="n">144,680</td></tr>
         <tr><td>AC詳細へ進んだ回数 ÷ 表示回数</td><td class="n">55.0%</td><td class="n">37.2%</td><td class="n">77.2%</td></tr>
-        <tr><td>直前のページがここだった AC詳細の表示（100表示あたり）</td><td class="n">56.6</td><td class="n">37.6</td><td class="n">63.1</td></tr>
         <tr><td>90%までスクロール ÷ 表示回数</td><td class="n">6.1%</td><td class="n">6.1%</td><td class="n">22.8%</td></tr>
-        <tr><td>絞り込みのクリック ÷ 表示回数</td><td class="n">–</td><td class="n">–</td><td class="n">9.2%</td></tr>
+        <tr><td>2ページ目以降の表示 ÷ 1ページ目の表示</td><td class="n">4.2%</td><td class="n">–</td><td class="n">–</td></tr>
       </tbody>
     </table></div>
-    <p class="note">1ページ目が入口のセッション（516,743件）：エンゲージメント率 67.2%、直帰率 32.8%、1セッションあたり 2.82 ページ、平均滞在 4分22秒。どちらの数え方も、1回の表示から複数の AC を開くと重ねて数える。</p>
-  </section>
-
-  <section class="box">
-    <h2>リリース前の値（検索の絞り込み）</h2>
-    <div class="tbl"><table>
-      <thead><tr><th>区分</th><th class="n">次に AC</th><th class="n">次に検索結果</th><th class="n">離脱</th><th class="n">AC に着くまで（mobile 中央値）</th></tr></thead>
+    <p class="note">前年の同じ4週（2025 11/4〜12/1 → 12/3〜12/30）：AC詳細へ進んだ割合 58.6% → 52.0%、2ページ目 3.7% → 3.3%、90%スクロール 6.5% → 5.9%。</p>
+  </details>
+  <details><summary>検索の絞り込み（リリース前の値）</summary>
+    <div class="scroll"><table>
+      <thead><tr><th>区分</th><th class="n">次に AC</th><th class="n">離脱</th><th class="n">AC に着くまで（スマホ中央値）</th></tr></thead>
       <tbody>
-        <tr><td>絞り込みなし（10/21 以降）</td><td class="n">44.3%</td><td class="n">18.4%</td><td class="n">12.6%</td><td class="n">26秒</td></tr>
-        <tr><td>参加日・利用数で絞り込み後</td><td class="n">48.2%</td><td class="n">20.8%</td><td class="n">9.4%</td><td class="n">35秒</td></tr>
+        <tr><td>絞り込みなし</td><td class="n">44.3%</td><td class="n">12.6%</td><td class="n">26秒</td></tr>
+        <tr><td>参加日・利用数で絞り込み後</td><td class="n">48.2%</td><td class="n">9.4%</td><td class="n">35秒</td></tr>
       </tbody>
     </table></div>
-    <p class="note">出典：Sachie さん「参加日・利用数フィルター検証」（9/16〜11/24、BigQuery dm_ga4.g_vtjp、11/27 集計）。絞り込みの利用率は 11.0%（mobile 12.7%）。今回のリリースでは絞り込み結果はキャッシュしないため、この差は残る見込み。改善案は Suki さんに相談中。</p>
-  </section>
-
-  <section class="box">
-    <h2>追加の計測（GTM）</h2>
-    <p>一覧ページ（エリア版カテゴリー・検索結果）に限って、次の4つを GA4 に送る。</p>
-    <div class="tbl"><table>
+    <p class="note">出典：Sachie さん「参加日・利用数フィルター検証」（9/16〜11/24）。絞り込みの利用率 11.0%（スマホ 12.7%）。絞り込み結果はキャッシュの対象外。改善案は Suki さんに相談中。</p>
+  </details>
+  <details><summary>GTM で追加する計測</summary>
+    <div class="scroll"><table>
       <thead><tr><th>イベント名</th><th>送るタイミング</th><th>パラメータ</th></tr></thead>
       <tbody>
-        <tr><td><code>scroll</code>（追加分）</td><td>25%・50%・75% まで下がったとき</td><td><code>percent_scrolled</code>、<code>page_type</code></td></tr>
-        <tr><td><code>list_ac_click</code></td><td>一覧の AC カードを押したとき</td><td><code>position</code>（上から何番目か）、<code>page_type</code>、<code>page_no</code></td></tr>
+        <tr><td><code>scroll</code></td><td>25%・50%・75% まで下がったとき</td><td><code>percent_scrolled</code>、<code>page_type</code></td></tr>
+        <tr><td><code>list_ac_click</code></td><td>一覧の AC カードを押したとき</td><td><code>position</code>、<code>page_type</code>、<code>page_no</code></td></tr>
         <tr><td><code>list_page_click</code></td><td>ページ送りを押したとき</td><td><code>to_page</code>、<code>page_type</code></td></tr>
-        <tr><td><code>list_ready</code></td><td>一覧の AC カードが画面に出たとき</td><td><code>wait_ms</code>（ページを開いてからの時間）、<code>page_type</code>、<code>page_no</code></td></tr>
+        <tr><td><code>list_ready</code></td><td>一覧の AC カードが画面に出たとき</td><td><code>wait_ms</code>、<code>page_type</code>、<code>page_no</code></td></tr>
       </tbody>
     </table></div>
-    <ul>
-      <li><code>page_type</code> の値：<code>category_area</code> / <code>search</code></li>
-      <li>必要なもの：AC カードとページ送りボタンを指す HTML の目印（class 名など）。本番ページのソースで確認が必要</li>
-      <li>GA4 側：パラメータをカスタムディメンションとして登録する</li>
-      <li>公開：GTM の公開権限を持つ人が行う</li>
-    </ul>
-    <p class="note">リリース前の値は取れないため、追加分は公開後の値どうしで比べる（例：1ページ目の何番目まで押されているか、2ページ目でどこまで見られているか）。</p>
-  </section>
+    <p class="note">対象はエリア版カテゴリーと検索結果。AC カードとページ送りボタンの HTML の目印（class 名など）を本番ページで確認してから設定する。</p>
+  </details>
+</div></div>
 
-  <section class="box">
-    <h2>表示速度（1回だけ示す）</h2>
-    <ul>
-      <li>毎日の PSI 計測（京都バスツアー・東京屋形船・検索結果）のリリース前後の値を並べる</li>
-      <li>追加の計測の <code>list_ready</code> が公開されたら、実ユーザーの待ち時間も1回だけ示す</li>
-    </ul>
-  </section>
-
-  <section class="box">
-    <h2>予定</h2>
-    <div class="tbl"><table>
-      <thead><tr><th>日付</th><th>やること</th></tr></thead>
-      <tbody>
-        <tr><td>12/2（水）</td><td>本番リリース（済み）</td></tr>
-        <tr><td>12/3〜12/30</td><td>リリース後の4週間。GTM の追加の計測を公開</td></tr>
-        <tr><td>12/16 ごろ</td><td>2週間分で中間の確認（前年の同じ2週と比べる）</td></tr>
-        <tr><td>12/31 以降</td><td>4週間分で評価</td></tr>
-      </tbody>
-    </table></div>
-  </section>
-</div>
+<script>
+{
+const C=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
+const mainData={now:[52.9,53.2],ly:[60.7,55.3]};
+const metrics=[
+  {name:'AC詳細へ進んだ割合',now:[52.9,53.2],ly:[60.7,55.3],u:'%',net:'+5.7pt',good:true},
+  {name:'2ページ目へ進んだ割合',now:[5.0,5.3],ly:[3.5,3.4],u:'%',net:'+0.4pt',good:true},
+  {name:'1セッションのページ数',now:[2.68,2.78],ly:[3.14,3.04],u:'',net:'+0.20',good:true},
+  {name:'平均滞在時間（秒）',now:[239,246],ly:[312,295],u:'秒',net:'+24秒',good:true},
+  {name:'直帰率（低いほど良い）',now:[38.4,42.5],ly:[24.2,29.1],u:'%',net:'-0.7pt',good:true},
+  {name:'90%までスクロール',now:[8.8,5.9],ly:[6.2,6.7],u:'%',net:'-3.3pt',good:false}
+];
+const speed=[
+  {name:'カテゴリー1ページ目',b:1.49,a:0.394},
+  {name:'カテゴリー2ページ目',b:1.86,a:1.4},
+  {name:'検索の API 応答',b:3.55,a:3.07},
+  {name:'カテゴリー絞り込みあり',b:3.45,a:3.77}
+];
+const fmt=(v,u)=>u==='秒'?String(Math.round(v)):u==='%'?v.toFixed(1)+'%':String(v);
+function slope(el,d,u,big){
+  const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const all=[...d.now,...d.ly],lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.25||1;
+  const L=big?90:56,R=big?110:64,T=big?24:14,B=big?36:22;
+  const y=v=>T+(H-T-B)*(1-(v-(lo-pad))/((hi+pad)-(lo-pad)));
+  const x0=L,x1=W-R;let s='';
+  s+=`<line x1="${x0}" x2="${x0}" y1="${T-6}" y2="${H-B+4}" stroke="${C('--line')}"/><line x1="${x1}" x2="${x1}" y1="${T-6}" y2="${H-B+4}" stroke="${C('--line')}"/>`;
+  if(big)s+=`<text x="${x0}" y="${H-10}" text-anchor="middle" fill="${C('--mut')}">リリース前</text><text x="${x1}" y="${H-10}" text-anchor="middle" fill="${C('--mut')}">リリース後</text>`;
+  [['ly','--ly','2025'],['now','--now','2026']].forEach(([k,c,lab])=>{
+    const [a,b]=d[k],col=C(c),w=big?4:3;
+    s+=`<line x1="${x0}" y1="${y(a)}" x2="${x1}" y2="${y(b)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+    s+=`<circle cx="${x0}" cy="${y(a)}" r="${big?6:4}" fill="${col}"/><circle cx="${x1}" cy="${y(b)}" r="${big?6:4}" fill="${col}"/>`;
+    s+=`<text x="${x0-10}" y="${y(a)+5}" text-anchor="end">${fmt(a,u)}</text>`;
+    s+=`<text x="${x1+10}" y="${y(b)+5}">${fmt(b,u)}${big?'　'+lab:''}</text>`;
+  });
+  if(big){const dn=(d.ly[1]-d.ly[0]).toFixed(1),dw=(d.now[1]-d.now[0]).toFixed(1);
+    s+=`<text x="${(x0+x1)/2}" y="${y(d.ly[0])-14}" text-anchor="middle" fill="${C('--mut')}">前年 ${dn}pt</text>`;
+    s+=`<text x="${(x0+x1)/2}" y="${y(d.now[1])+26}" text-anchor="middle" font-weight="700" fill="${C('--now')}">今年 +${dw}pt</text>`;}
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+}
+document.getElementById('multi').innerHTML=metrics.map((m,i)=>`<div class="card"><div class="net"><h3>${m.name}</h3><span class="badge ${m.good?'b-good':'b-bad'}">${m.good?'良い方向':'要確認'}</span></div><b style="font:600 26px Outfit,sans-serif" class="${m.good?'up':'dn'}">${m.net}</b><div class="mini" id="m${i}"></div></div>`).join('');
+const mx=Math.max(...speed.map(s=>s.b),...speed.map(s=>s.a));
+document.getElementById('speed').innerHTML=speed.map(s=>`<div class="sp"><h3>${s.name}</h3>
+<div class="bar"><span>改善前</span><div style="width:${s.b/mx*100}%;background:var(--ly)"></div><em>${s.b}秒</em></div>
+<div class="bar"><span>改善後</span><div style="width:${s.a/mx*100}%;background:var(--now)"></div><em>${s.a<1?Math.round(s.a*1000)+'ms':s.a+'秒'}</em></div></div>`).join('');
+const draw=()=>{slope(document.getElementById('main'),mainData,'%',true);metrics.forEach((m,i)=>slope(document.getElementById('m'+i),m,m.u,false));};
+const ro=new ResizeObserver(draw);ro.observe(document.body);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+draw();
+}
+</script>
