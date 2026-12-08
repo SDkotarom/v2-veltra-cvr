@@ -12,7 +12,7 @@
   --bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--mut:light-dark(#566579,#9fb0c4);
   --sky:light-dark(#d9effb,#12304a);--line:light-dark(#d8e0ea,#243a52);--panel:light-dark(#f6f9fc,#102236);
   --now:light-dark(#e8650c,#ff8a3d);--ly:light-dark(#9aa8b8,#6c7d92);--good:light-dark(#127a4a,#4fd393);--bad:light-dark(#c0392b,#ff7b6b);
-  --goodbg:light-dark(#e2f4ea,#143526);--badbg:light-dark(#fbe6e3,#3a1a16)}
+  --bandB:light-dark(#eef1f5,#16283c);--bandC:light-dark(#fdeee3,#3a2414);--goodbg:light-dark(#e2f4ea,#143526);--badbg:light-dark(#fbe6e3,#3a1a16)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
@@ -39,9 +39,12 @@ svg text{font:13px "Noto Sans JP",sans-serif;fill:var(--ink);paint-order:stroke;
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
 .legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
 .speed{display:grid;gap:14px}
-.sp h3{font-size:14px;margin-bottom:4px}
-.bar{display:grid;grid-template-columns:3.2em 1fr 4.2em;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
-.bar div{height:14px;border-radius:3px}
+#speed{display:grid;gap:18px}
+.sp{display:grid;gap:4px}
+.sp h3{font-size:14px;margin-bottom:2px}
+.bar{display:grid;grid-template-columns:3.6em minmax(0,1fr) 4.4em;gap:8px;align-items:center;font-size:13px;color:var(--mut);padding-left:14px}
+.track{height:14px;min-width:0}
+.track div{height:100%;border-radius:3px;max-width:100%}
 .bar em{font:600 14px Outfit,sans-serif;font-style:normal;color:var(--ink);text-align:right;white-space:nowrap}
 .grid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media(max-width:900px){.grid6{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -56,6 +59,10 @@ svg text{font:13px "Noto Sans JP",sans-serif;fill:var(--ink);paint-order:stroke;
 .steps .card b{font:600 15px "Noto Sans JP",sans-serif}
 details{border-top:1px solid var(--line);padding-block:12px}
 summary{cursor:pointer;font-weight:700}
+details.def{border-top:1px solid var(--line);padding-block:8px 0;font-size:13px}
+details.def summary{font-weight:500;color:var(--mut)}
+.dl{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:4px 10px;margin-top:8px;padding-left:14px}
+.dl dt{color:var(--mut)}.dl dd{margin:0}
 .scroll{overflow-x:auto;margin-top:10px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -64,68 +71,87 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 code{font-size:13px;overflow-wrap:anywhere}
 a{color:inherit}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
-</style>
 
+.periods{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px;margin-top:18px}
+.per{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+.per b{display:block;font:600 18px Outfit,"Noto Sans JP",sans-serif}
+.per span{color:var(--mut);font-size:13px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.findings{display:grid;gap:8px;margin-top:16px;max-width:52em}
+.findings p{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px}
+.findings p b{font-size:14px}
+@media(max-width:520px){.findings p{grid-template-columns:minmax(0,1fr);gap:0}}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+@media(max-width:760px){.grid4{grid-template-columns:minmax(0,1fr)}}
+.ts{position:relative;height:200px}
+.ts svg{position:absolute;inset:0;width:100%;height:100%}
+.sec-head{display:grid;gap:4px;margin-bottom:6px}
+.grp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+@media(max-width:900px){.grp{grid-template-columns:minmax(0,1fr)}}
+.read{display:grid;gap:6px;font-size:14px}
+.read .fact{font-weight:700}
+.read .inf{color:var(--mut)}
+td.pos{color:var(--good);font-weight:700}td.neg{color:var(--bad);font-weight:700}
+.stack{display:grid;gap:18px}
+</style>
 <div class="band hero"><div class="in">
   <h1>キャッシュ改善 効果計測</h1>
-  <p class="meta">リリース 12/2（水）／ 速報：リリース後4日間（12/3〜12/6）／ エリア版カテゴリー1ページ目／ <a href="https://app.clickup.com/t/31108037/UX_DESIGN-390" target="_blank" rel="noopener">UX_DESIGN-390</a></p>
-  <p class="lead">前年は12月に入ると AC詳細へ進む割合が下がった。今年はリリース後も下がっていない。</p>
-  <div class="figs">
-    <div class="fig1"><b class="up">+5.7pt</b><span>AC詳細へ進んだ割合（前年差し引き）</span></div>
-    <div class="fig1"><b class="up">+0.4pt</b><span>2ページ目へ進んだ割合（同）</span></div>
-    <div class="fig1"><b class="up">+0.20</b><span>1セッションのページ数（同）</span></div>
-    <div class="fig1"><b class="dn">-3.3pt</b><span>90%までスクロール（同）</span></div>
+  <p class="meta">リリース 12/2（水）／ データ 2026 11/4〜12/7（GA4、日別）／ <a href="https://app.clickup.com/t/31108037/UX_DESIGN-390" target="_blank" rel="noopener">UX_DESIGN-390</a></p>
+  <div class="findings">
+    <p><b>全体傾向</b><span>11/18 から、カテゴリーから入ったセッションの直帰率・滞在時間・ページ数が一段悪くなっている。リリースの2週間前からで、前年の同じ時期には無い動き。原因は未確認。</span></p>
+    <p><b>1ページ目</b><span>リリース後、AC詳細へ進んだ割合が 52.5% → 53.6%。前年は同じ時期に 59.9% → 55.4% と下がっている。</span></p>
+    <p><b>2ページ目以降</b><span>表示される割合と、そこから AC詳細へ進んだ割合がどちらも上がった。ただし表示は1日 1,700 回前後で、日ごとの振れが大きい。</span></p>
+    <p><b>検索結果</b><span>AC詳細へ進んだ割合が 76.7% → 70.3% に下がった。下がり始めは 11/30 でリリース前。検索はキャッシュの対象外。</span></p>
+  </div>
+  <div class="periods">
+    <div class="per"><span class="sw" style="background:var(--bandB)"></span><b>リリース直前 6日</b><span>2026 11/25（水）〜11/30（月）</span></div>
+    <div class="per"><span class="sw" style="background:var(--bandC)"></span><b>リリース後 6日</b><span>2026 12/2（水）〜12/7（月）</span></div>
+    <div class="per"><span class="sw" style="background:var(--ly)"></span><b>前年</b><span>2025 を曜日をそろえて並べた（11/5〜12/8）</span></div>
   </div>
 </div></div>
 
-<div class="band"><div class="in row">
-  <div class="card">
-    <h2>AC詳細へ進んだ割合</h2>
-    <div class="legend"><span><i style="background:var(--now)"></i>2026（リリースあり）</span><span><i style="background:var(--ly)"></i>2025（同じ曜日）</span></div>
-    <div class="chart" id="main"></div>
-    <p class="note">AC詳細へ進んだ回数 ÷ 表示回数。前＝11月最終週の木〜日、後＝12月第1週の木〜日。</p>
+<div class="band"><div class="in">
+  <div class="sec-head"><h2>全体傾向（日別）</h2>
+  <p class="meta">カテゴリー1ページ目から入ったセッション。縦線がリリース日（12/2）、点線が 11/18。</p></div>
+  <div class="grid4">
+    <div class="card"><h3>直帰率（低いほど良い）</h3><div class="ts" id="t_bn"></div></div>
+    <div class="card"><h3>平均滞在時間（秒）</h3><div class="ts" id="t_du"></div></div>
+    <div class="card"><h3>1セッションのページ数</h3><div class="ts" id="t_pp"></div></div>
+    <div class="card"><h3>AC詳細へ進んだ割合（1ページ目）</h3><div class="ts" id="t_ac1"></div></div>
   </div>
+  <div class="legend" style="margin-top:12px"><span><i style="background:var(--now)"></i>2026</span><span><i style="background:var(--ly)"></i>2025（曜日合わせ）</span></div>
+  <div class="card" style="margin-top:14px">
+    <div class="scroll" style="margin-top:0"><table id="steptbl"></table></div>
+    <p class="note">11/4〜11/17 と 11/18〜12/1 は、どちらもリリース前。この段差があるため、リリース前後の比較は 11/18 以降の「直前 6日」を基準にする。4週間の平均と比べると、段差の分だけリリース後が悪く見える。</p>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="in">
+  <div class="sec-head"><h2>リリース前後（ページ別）</h2>
+  <p class="meta">差し引き ＝（今年の 直前→後 の差）−（前年の同じ曜日の差）。12月に入ったことによる動きを除くため。</p></div>
+  <div class="stack" id="groups"></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="in row">
   <div class="card speed">
     <h2>表示速度</h2>
     <div id="speed"></div>
     <p class="note">Suki さんの計測（12/2、リリース直前）。改善後＝検証環境、改善前＝本番。絞り込みありはキャッシュの対象外。</p>
   </div>
-</div></div>
-
-<div class="band" style="padding-top:0"><div class="in">
-  <h2>指標別の動き</h2>
-  <p class="meta" style="margin-bottom:14px">大きい数字は「今年の変化 − 前年の変化」。</p>
-  <div class="grid6" id="multi"></div>
-  <div class="card" style="margin-top:14px">
-    <div class="net"><h3>検索結果：AC詳細へ進んだ割合</h3><span class="badge b-bad">要確認</span></div>
-    <p><b style="font:600 22px Outfit,sans-serif">80.5% → 73.0%</b>　<span class="note">前年は12月に 49.0% → 62.7% と大きく動いており、差し引きに使えない。表示回数も 19,167 → 24,426 と増えている。</span></p>
-  </div>
-</div></div>
-
-<div class="band" style="padding-top:0"><div class="in">
-  <h2>次の作業</h2>
-  <div class="steps" style="margin-top:12px">
-    <div class="card"><b>12/16 ごろ 中間確認</b><p class="note">2週間分で、前年の同じ2週と比べる。</p></div>
-    <div class="card"><b>スクロール減少の切り分け</b><p class="note">GTM でスクロール 25/50/75% と「何番目の AC が押されたか」を追加。AC カードとページ送りの HTML の目印が必要。</p></div>
-    <div class="card"><b>検索結果の低下の確認</b><p class="note">スマホと PC に分けて、どちらで下がっているかを見る。</p></div>
+  <div class="card">
+    <h2>次の作業</h2>
+    <div class="read">
+      <p><b>12/16 ごろ 中間確認</b><br><span class="inf">リリース後2週間で、同じ方法でもう一度比べる。</span></p>
+      <p><b>11/18 の段差の原因確認</b><br><span class="inf">流入元・端末別に分け、何が増えたか（または減ったか）を見る。</span></p>
+      <p><b>検索結果の低下の確認</b><br><span class="inf">11/30〜12/2 の表示増の流入元と、スマホ・PC 別の割合。</span></p>
+      <p><b>スクロールと AC 位置の計測追加</b><br><span class="inf">GTM でスクロール 25/50/75% と「何番目の AC が押されたか」。AC カードとページ送りの HTML の目印が必要。</span></p>
+    </div>
   </div>
 </div></div>
 
 <div class="band" style="padding-top:0"><div class="in">
   <details><summary>比べ方</summary>
-    <p style="margin-top:8px">リリース前後の変化から、前年の同じ時期の変化を差し引く。12月は繁忙期で数値が全体に動くため。全国版カテゴリー（変更なし）は入口のセッションが4週間で 1,313 件と少なく、比較相手に使えなかった。数値は GA4（Property 347074845）。2025年分と4日間の値はサンプリングがかかった推計値。</p>
-  </details>
-  <details><summary>リリース前の基準値（11/4〜12/1）</summary>
-    <div class="scroll"><table>
-      <thead><tr><th>指標</th><th class="n">エリア版1ページ目</th><th class="n">2ページ目以降</th><th class="n">検索結果</th></tr></thead>
-      <tbody>
-        <tr><td>表示回数</td><td class="n">1,018,612</td><td class="n">43,051</td><td class="n">144,680</td></tr>
-        <tr><td>AC詳細へ進んだ回数 ÷ 表示回数</td><td class="n">55.0%</td><td class="n">37.2%</td><td class="n">77.2%</td></tr>
-        <tr><td>90%までスクロール ÷ 表示回数</td><td class="n">6.1%</td><td class="n">6.1%</td><td class="n">22.8%</td></tr>
-        <tr><td>2ページ目以降の表示 ÷ 1ページ目の表示</td><td class="n">4.2%</td><td class="n">–</td><td class="n">–</td></tr>
-      </tbody>
-    </table></div>
-    <p class="note">前年の同じ4週（2025 11/4〜12/1 → 12/3〜12/30）：AC詳細へ進んだ割合 58.6% → 52.0%、2ページ目 3.7% → 3.3%、90%スクロール 6.5% → 5.9%。</p>
+    <p style="margin-top:8px">2026 と 2025 を同じ曜日で並べ（2026-11-04 水 ↔ 2025-11-05 水）、リリース直前6日とリリース後6日の差を、前年の同じ6日どうしの差で差し引く。どちらも水〜月の6日間。全国版カテゴリー（変更なし）は入口のセッションが4週間で 1,313 件と少なく、比較相手に使えなかった。数値は GA4（Property 347074845）。イベント数はサンプリングがかかった推計値。</p>
   </details>
   <details><summary>検索の絞り込み（リリース前の値）</summary>
     <div class="scroll"><table>
@@ -153,50 +179,91 @@ a{color:inherit}
 
 <script>
 {
-const C=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
-const mainData={now:[52.9,53.2],ly:[60.7,55.3]};
-const metrics=[
-  {name:'AC詳細へ進んだ割合',now:[52.9,53.2],ly:[60.7,55.3],u:'%',net:'+5.7pt',good:true},
-  {name:'2ページ目へ進んだ割合',now:[5.0,5.3],ly:[3.5,3.4],u:'%',net:'+0.4pt',good:true},
-  {name:'1セッションのページ数',now:[2.68,2.78],ly:[3.14,3.04],u:'',net:'+0.20',good:true},
-  {name:'平均滞在時間（秒）',now:[239,246],ly:[312,295],u:'秒',net:'+24秒',good:true},
-  {name:'直帰率（低いほど良い）',now:[38.4,42.5],ly:[24.2,29.1],u:'%',net:'-0.7pt',good:true},
-  {name:'90%までスクロール',now:[8.8,5.9],ly:[6.2,6.7],u:'%',net:'-3.3pt',good:false}
+const D={"days":["11/04","11/05","11/06","11/07","11/08","11/09","11/10","11/11","11/12","11/13","11/14","11/15","11/16","11/17","11/18","11/19","11/20","11/21","11/22","11/23","11/24","11/25","11/26","11/27","11/28","11/29","11/30","12/01","12/02","12/03","12/04","12/05","12/06","12/07"],"p1pv26":[38372.0,38144.0,35182.0,40942.0,43661.0,36715.0,37196.0,37251.0,33832.0,32312.0,36266.0,47463.0,37760.0,38303.0,36040.0,34836.0,34046.0,36497.0,36758.0,42537.0,35898.0,33642.0,32362.0,31295.0,37767.0,41584.0,34576.0,38120.0,35658.0,36860.0,31859.0,35386.0,45084.0,36725.0],"p1ac26":[21653.0,22025.0,18902.0,23729.0,26702.0,21511.0,20575.0,20683.0,19081.0,16331.0,20526.0,28068.0,20913.0,20616.0,19877.0,18601.0,16370.0,18711.0,19428.0,22581.0,18794.0,16512.0,16772.0,15320.0,19991.0,23988.0,18373.0,19704.0,19347.0,18203.0,15882.0,19098.0,25630.0,20515.0],"p1sc26":[2488.0,2825.0,2607.0,2026.0,2728.0,2439.0,2446.0,2752.0,1870.0,2480.0,1944.0,2480.0,2306.0,2193.0,1604.0,2179.0,2618.0,1895.0,1838.0,2236.0,2250.0,2245.0,1900.0,3034.0,3305.0,3647.0,2084.0,2015.0,1994.0,2381.0,2178.0,2158.0,2531.0,2315.0],"p1pv25":[44735.0,44887.0,39770.0,47067.0,57938.0,45938.0,43027.0,44138.0,43725.0,41312.0,48028.0,51835.0,45713.0,43434.0,40788.0,38887.0,38189.0,45657.0,48125.0,52281.0,39089.0,37858.0,36730.0,33779.0,40408.0,48050.0,40814.0,40882.0,41409.0,37465.0,36406.0,43000.0,49085.0,41639.0],"p1ac25":[24457.0,26609.0,21952.0,28382.0,36605.0,25747.0,25577.0,25319.0,25487.0,22819.0,25924.0,32041.0,26440.0,24761.0,23048.0,21968.0,21281.0,26002.0,27355.0,31475.0,22405.0,22592.0,21116.0,20495.0,24333.0,30491.0,23421.0,23454.0,23771.0,21127.0,18823.0,23126.0,27906.0,23198.0],"p1sc25":[2414.0,2543.0,2766.0,2829.0,3141.0,3324.0,2881.0,3191.0,3348.0,3032.0,4101.0,2961.0,3550.0,3457.0,3305.0,3061.0,2904.0,3567.0,3920.0,3774.0,2709.0,2837.0,2671.0,2005.0,2378.0,2561.0,2634.0,2615.0,2421.0,2422.0,2588.0,2756.0,3250.0,2817.0],"p2pv26":[1258.0,1664.0,1300.0,1827.0,1798.0,1355.0,1196.0,1339.0,1555.0,1528.0,1466.0,1843.0,1455.0,1634.0,1782.0,1547.0,1445.0,1347.0,1530.0,1954.0,1735.0,1714.0,1649.0,1557.0,1672.0,2286.0,1849.0,1778.0,1686.0,2238.0,1650.0,2169.0,1993.0,1829.0],"p2ac26":[487.0,904.0,433.0,680.0,677.0,553.0,527.0,567.0,864.0,514.0,541.0,704.0,642.0,634.0,544.0,442.0,373.0,525.0,640.0,730.0,433.0,616.0,564.0,369.0,527.0,682.0,816.0,752.0,540.0,535.0,496.0,962.0,933.0,827.0],"p2pv25":[1568.0,1606.0,1594.0,1674.0,2090.0,1552.0,1665.0,1617.0,1542.0,1732.0,1632.0,1790.0,2111.0,1859.0,1415.0,1399.0,1294.0,1938.0,1635.0,1928.0,1711.0,1482.0,1345.0,1176.0,1464.0,1744.0,1667.0,1578.0,1438.0,1072.0,1175.0,1518.0,1793.0,1340.0],"p2ac25":[751.0,890.0,678.0,757.0,996.0,688.0,662.0,793.0,627.0,885.0,818.0,713.0,865.0,842.0,760.0,655.0,501.0,868.0,682.0,755.0,696.0,778.0,667.0,755.0,912.0,842.0,703.0,757.0,1002.0,452.0,585.0,673.0,842.0,595.0],"srpv26":[4620.0,4659.0,3819.0,5459.0,5260.0,4940.0,4762.0,4762.0,5130.0,3741.0,5070.0,6753.0,4906.0,4391.0,4273.0,5163.0,4362.0,5173.0,5313.0,5912.0,4089.0,4141.0,3676.0,4028.0,5180.0,5967.0,8364.0,10593.0,7322.0,6164.0,4386.0,5905.0,8114.0,5357.0],"srac26":[3229.0,3721.0,3371.0,4313.0,4803.0,4360.0,3720.0,3662.0,3531.0,3153.0,3932.0,5444.0,3644.0,3538.0,3255.0,3607.0,3113.0,4203.0,4588.0,4717.0,3354.0,3184.0,3153.0,2796.0,4399.0,5267.0,5245.0,5574.0,4563.0,4270.0,3091.0,4143.0,6221.0,3888.0],"srpv25":[7704.0,7602.0,7564.0,8149.0,10161.0,7965.0,7868.0,7251.0,11059.0,7104.0,8389.0,9890.0,7855.0,8071.0,7852.0,7578.0,7395.0,8256.0,9018.0,9734.0,7356.0,7073.0,6917.0,6065.0,7982.0,10197.0,9819.0,8510.0,7297.0,7297.0,7184.0,7539.0,9504.0,7714.0],"srac25":[3594.0,3844.0,3124.0,4429.0,5924.0,3850.0,3735.0,3824.0,3941.0,3464.0,4497.0,5524.0,3852.0,3798.0,3580.0,3541.0,3818.0,4464.0,5176.0,4940.0,3902.0,3607.0,3575.0,2518.0,3707.0,5638.0,4454.0,3560.0,3925.0,5033.0,4566.0,5231.0,6501.0,4993.0],"ss26":[18614.0,19283.0,18646.0,19871.0,19526.0,17550.0,19020.0,18520.0,16578.0,15790.0,16971.0,20495.0,17319.0,17640.0,18272.0,18128.0,17838.0,18073.0,17693.0,20033.0,17902.0,16959.0,16327.0,16979.0,18812.0,20654.0,17020.0,16793.0,16609.0,19562.0,16414.0,18058.0,19225.0,17359.0],"bn26":[0.2701,0.2699,0.2844,0.2764,0.2586,0.267,0.2943,0.2637,0.264,0.2676,0.2816,0.2467,0.2592,0.303,0.3605,0.3623,0.3784,0.3406,0.3232,0.3448,0.3582,0.3919,0.369,0.3826,0.3806,0.3762,0.3764,0.3719,0.3911,0.4734,0.4219,0.4057,0.3559,0.3816],"pp26":[2.975,2.93,2.816,3.039,3.121,3.047,2.826,2.883,3.0,2.904,3.155,3.379,3.033,2.976,2.841,2.679,2.516,2.753,2.934,2.91,2.7,2.693,2.693,2.5,2.736,2.778,2.708,2.833,2.821,2.459,2.606,2.709,3.167,2.693],"du26":[289.4,280.0,275.1,295.8,305.9,285.3,266.3,268.1,282.4,258.8,291.2,329.5,285.7,274.6,253.8,238.3,216.8,251.3,270.7,268.3,255.3,243.7,236.9,214.2,247.1,253.8,241.3,259.3,251.4,212.1,221.6,239.7,293.8,250.7],"ss25":[20163.0,19830.0,18680.0,19951.0,25741.0,21171.0,19981.0,20059.0,20034.0,18464.0,22497.0,23198.0,21226.0,20644.0,18889.0,17929.0,17482.0,20396.0,21831.0,23428.0,18241.0,17082.0,17259.0,15513.0,17905.0,20458.0,17572.0,18338.0,18943.0,17714.0,17127.0,20293.0,22898.0,19305.0],"bn25":[0.279,0.272,0.2885,0.2662,0.2484,0.2869,0.2741,0.2613,0.2558,0.2626,0.2735,0.2463,0.2588,0.2727,0.2752,0.2841,0.2839,0.2864,0.2907,0.2567,0.2837,0.2669,0.2587,0.2727,0.2749,0.2494,0.2625,0.2821,0.2733,0.2868,0.2989,0.2942,0.2881,0.2822],"pp25":[3.2,3.17,3.035,3.313,3.378,3.099,3.133,3.052,3.062,3.047,3.033,3.285,3.136,3.048,3.082,3.098,2.985,3.106,3.138,3.18,3.028,3.07,2.975,3.032,3.169,3.355,3.14,3.058,3.182,3.079,2.963,3.093,3.144,3.029],"du25":[319.4,305.1,296.3,330.0,339.1,302.1,302.0,286.7,297.0,293.4,289.3,331.0,303.7,290.7,296.4,295.4,295.4,299.8,304.1,303.7,292.6,297.0,277.9,291.7,321.1,349.2,307.1,298.5,301.6,307.1,284.8,294.1,307.8,290.1]};
+const C=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const N=D.days.length, I=s=>D.days.indexOf(s);
+const P={A:[I('11/04'),I('11/17')],B18:[I('11/18'),I('12/01')],B:[I('11/25'),I('11/30')],C:[I('12/02'),I('12/07')]};
+const P1='エリア版カテゴリーの1ページ目（URL が /jp/エリア/…/ctg/カテゴリー/ の形）。全国版（/jp/ctg/…）は含まない';
+const P2='エリア版カテゴリーの2ページ目以降（URL が …/ctg/カテゴリー/page:数字/ の形）';
+const PS='検索結果ページ（URL が /jp/…/search の形）';
+const LAND='エリア版カテゴリーの1ページ目から入ったセッション（入口のページで絞る）。そのあと見たページはサイト全体で数える';
+const AC='AC詳細へのリンクが押された回数（GTM のトリガー「AC Page Click」で送るイベント ac_page_reach）。人数ではなく回数';
+// metric: kind 'r' = ratio of sums, 'w' = session-weighted mean
+const M={
+ ac1:{n:'AC詳細へ進んだ割合',k:'r',a:'p1ac',b:'p1pv',u:'%',hi:true,def:[['対象',P1],['分子',AC],['分母','同じページの表示回数（page_view）']]},
+ scr1:{n:'90%までスクロール',k:'r',a:'p1sc',b:'p1pv',u:'%',hi:true,def:[['対象',P1],['分子','ページの縦 90% まで下がった回数（GA4 の自動計測 scroll）'],['分母','同じページの表示回数（page_view）']]},
+ bn:{n:'直帰率',k:'w',a:'bn',w:'ss',u:'%',x:100,hi:false,def:[['対象',LAND],['数え方','GA4 の「直帰率」。10秒未満で、ほかのページを見ず、コンバージョンもなかったセッションの割合']]},
+ pp:{n:'1セッションのページ数',k:'w',a:'pp',w:'ss',u:'',hi:true,def:[['対象',LAND],['数え方','GA4 の「セッションあたりのページビュー数」']]},
+ du:{n:'平均滞在時間',k:'w',a:'du',w:'ss',u:'秒',hi:true,def:[['対象',LAND],['数え方','GA4 の「平均セッション継続時間」']]},
+ p2r:{n:'2ページ目以降が表示される割合',k:'r',a:'p2pv',b:'p1pv',u:'%',hi:true,def:[['対象','エリア版カテゴリー'],['分子','2ページ目以降の表示回数'],['分母','1ページ目の表示回数'],['注意','同じ人が1ページ目から進んだかは追っていない。表示回数どうしの比']]},
+ ac2:{n:'AC詳細へ進んだ割合',k:'r',a:'p2ac',b:'p2pv',u:'%',hi:true,def:[['対象',P2],['分子',AC],['分母','同じページの表示回数（page_view）']]},
+ acs:{n:'AC詳細へ進んだ割合',k:'r',a:'srac',b:'srpv',u:'%',hi:true,def:[['対象',PS],['分子',AC],['分母','同じページの表示回数（page_view）']]},
+ srpv:{n:'表示回数（1日あたり）',k:'s',a:'srpv',u:'',hi:true,def:[['対象',PS],['数え方','page_view の回数を日数で割った値']]}
+};
+const day=(m,y,i)=>{const s=D[m.a+y][i];if(m.k==='r')return s/D[m.b+y][i]*100;if(m.k==='s')return s;return s*(m.x||1)};
+const per=(m,y,[lo,hi])=>{let a=0,b=0;for(let i=lo;i<=hi;i++){if(m.k==='r'){a+=D[m.a+y][i];b+=D[m.b+y][i]}else if(m.k==='s'){a+=D[m.a+y][i];b+=1}else{const w=D[m.w+y][i];a+=D[m.a+y][i]*w;b+=w}}return a/b*(m.k==='r'?100:(m.x||1))};
+const f=(v,u)=>u==='%'?v.toFixed(1)+'%':u==='秒'?Math.round(v)+'秒':u===''&&v>100?Math.round(v).toLocaleString():v.toFixed(2);
+const fd=(v,u)=>{const s=v>=0?'+':'−',a=Math.abs(v);return s+(u==='%'?a.toFixed(1)+'pt':u==='秒'?Math.round(a)+'秒':a>100?Math.round(a).toLocaleString():a.toFixed(2))};
+const defHtml=d=>`<details class="def"><summary>数字の定義</summary><dl class="dl">${d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>`;
+
+// step table
+const stepRows=['bn','du','pp','ac1'];
+document.getElementById('steptbl').innerHTML=`<thead><tr><th>指標</th><th class="n">2026 11/4〜11/17</th><th class="n">2026 11/18〜12/1</th><th class="n">差</th><th class="n">前年の同じ期間の差</th></tr></thead><tbody>`+
+ stepRows.map(k=>{const m=M[k],a=per(m,'26',P.A),b=per(m,'26',P.B18),la=per(m,'25',P.A),lb=per(m,'25',P.B18);const d=b-a,good=m.hi?d>0:d<0;
+ return `<tr><td>${m.n}${k==='ac1'?'（1ページ目）':''}</td><td class="n">${f(a,m.u)}</td><td class="n">${f(b,m.u)}</td><td class="n ${good?'pos':'neg'}">${fd(d,m.u)}</td><td class="n">${fd(lb-la,m.u)}</td></tr>`}).join('')+'</tbody>';
+
+// groups
+const G=[
+ {t:'カテゴリー1ページ目',chart:'ac1',rows:['ac1','scr1','bn','pp','du'],
+  fact:'AC詳細へ進んだ割合は 52.5% → 53.6%。前年の同じ曜日は 59.9% → 55.4% と下がっていて、差し引き +5.6pt。',
+  more:['90%までスクロールは 7.7% → 6.1% に下がった。ただし直前の 11/27〜11/29 の3日だけ 9% 前後に跳ねていて、その3日を除くと 6.2% → 6.1% でほぼ同じ。','入口セッションの直帰率・ページ数・滞在時間は、差し引くとほぼ横ばい。12/3 だけ直帰率 47% と高い。'],
+  inf:'これは推定ですが、1ページ目の表示が速くなった（1.49秒 → 394ms）ことで、前年のような12月の下がり方が起きていない可能性がある。6日分なので 12/16 に再確認する。'},
+ {t:'カテゴリー2ページ目以降',chart:'ac2',rows:['p2r','ac2'],
+  fact:'2ページ目以降が表示される割合は 5.1% → 5.2%（前年は 3.7% → 3.4%）。2ページ目以降から AC詳細へ進んだ割合は 33.3% → 37.1%（前年は 52.5% → 49.8%）。',
+  more:['2ページ目以降が表示される割合は、11/4〜11/17 の 4.0% から 11/18〜12/1 の 4.7% へ、リリース前から上がり続けている。','2ページ目以降の表示は1日 1,200〜2,300 回で、AC詳細へ進んだ割合は日ごとに 24〜47% の幅で動く。'],
+  inf:'2ページ目の表示は 1.86秒 → 1.4秒で、1ページ目ほどは速くなっていない。上向きだが、リリースの効果と言えるかは2週間分で判断する。'},
+ {t:'検索結果',chart:'acs',rows:['acs','srpv'],nolast:true,
+  fact:'AC詳細へ進んだ割合は 76.7% → 70.3%。表示回数は1日あたり 5,200 → 6,200 回に増えた。',
+  more:['下がり始めは 11/30（62.7%）と 12/1（52.6%）で、どちらもリリース前。この2日は表示回数も 8,364 回・10,593 回と普段の1.5〜2倍に増えている。','前年は 12/3 から割合が 50% 前後 → 65〜70% に上がっており、差し引きの基準に使えない。'],
+  inf:'検索結果はキャッシュの対象外（API 応答 3.55秒 → 3.07秒）。これは推定ですが、低下はリリースより、11/30 からの流入の変化と重なっている。流入元と端末別で確認する。'}
 ];
-const speed=[
-  {name:'カテゴリー1ページ目',b:1.49,a:0.394},
-  {name:'カテゴリー2ページ目',b:1.86,a:1.4},
-  {name:'検索の API 応答',b:3.55,a:3.07},
-  {name:'カテゴリー絞り込みあり',b:3.45,a:3.77}
-];
-const fmt=(v,u)=>u==='秒'?String(Math.round(v)):u==='%'?v.toFixed(1)+'%':String(v);
-function slope(el,d,u,big){
+document.getElementById('groups').innerHTML=G.map((g,gi)=>`<div class="card"><h2 style="font-size:19px">${g.t}</h2><div class="grp">
+ <div><div class="ts" id="g${gi}"></div><div class="legend" style="margin-top:4px"><span><i style="background:var(--now)"></i>2026　${M[g.chart].n}</span><span><i style="background:var(--ly)"></i>2025</span></div></div>
+ <div class="read"><p class="fact">${g.fact}</p>${g.more.map(t=>`<p>${t}</p>`).join('')}<p class="inf">${g.inf}</p></div></div>
+ <div class="scroll"><table><thead><tr><th>指標</th><th class="n">直前6日</th><th class="n">後6日</th><th class="n">差</th><th class="n">前年の差</th><th class="n">差し引き</th></tr></thead><tbody>${g.rows.map(k=>{const m=M[k];
+  const b=per(m,'26',P.B),c=per(m,'26',P.C),lb=per(m,'25',P.B),lc=per(m,'25',P.C),d=c-b,ld=lc-lb,net=d-ld;
+  const skip=g.nolast;const cls=skip?'':(m.hi?net>0:net<0)?'pos':'neg';
+  return `<tr><td>${m.n}${k==='bn'?'（低いほど良い）':''}</td><td class="n">${f(b,m.u)}</td><td class="n">${f(c,m.u)}</td><td class="n">${fd(d,m.u)}</td><td class="n">${skip?'使えない':fd(ld,m.u)}</td><td class="n ${cls}">${skip?'–':fd(net,m.u)}</td></tr>`}).join('')}</tbody></table></div>
+ <details class="def"><summary>数字の定義</summary>${g.rows.map(k=>`<p style="margin-top:10px;font-weight:700">${M[k].n}</p><dl class="dl">${M[k].def.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`).join('')}</details>
+</div>`).join('');
+
+// time series chart
+function ts(el,m,from){
   const W=el.clientWidth,H=el.clientHeight;if(!W)return;
-  const all=[...d.now,...d.ly],lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.25||1;
-  const L=big?90:56,R=big?110:64,T=big?24:14,B=big?36:22;
-  const y=v=>T+(H-T-B)*(1-(v-(lo-pad))/((hi+pad)-(lo-pad)));
-  const x0=L,x1=W-R;let s='';
-  s+=`<line x1="${x0}" x2="${x0}" y1="${T-6}" y2="${H-B+4}" stroke="${C('--line')}"/><line x1="${x1}" x2="${x1}" y1="${T-6}" y2="${H-B+4}" stroke="${C('--line')}"/>`;
-  if(big)s+=`<text x="${x0}" y="${H-10}" text-anchor="middle" fill="${C('--mut')}">リリース前</text><text x="${x1}" y="${H-10}" text-anchor="middle" fill="${C('--mut')}">リリース後</text>`;
-  [['ly','--ly','2025'],['now','--now','2026']].forEach(([k,c,lab])=>{
-    const [a,b]=d[k],col=C(c),w=big?4:3;
-    s+=`<line x1="${x0}" y1="${y(a)}" x2="${x1}" y2="${y(b)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
-    s+=`<circle cx="${x0}" cy="${y(a)}" r="${big?6:4}" fill="${col}"/><circle cx="${x1}" cy="${y(b)}" r="${big?6:4}" fill="${col}"/>`;
-    s+=`<text x="${x0-10}" y="${y(a)+5}" text-anchor="end">${fmt(a,u)}</text>`;
-    s+=`<text x="${x1+10}" y="${y(b)+5}">${fmt(b,u)}${big?'　'+lab:''}</text>`;
-  });
-  if(big){const dn=(d.ly[1]-d.ly[0]).toFixed(1),dw=(d.now[1]-d.now[0]).toFixed(1);
-    s+=`<text x="${(x0+x1)/2}" y="${y(d.ly[0])-14}" text-anchor="middle" fill="${C('--mut')}">前年 ${dn}pt</text>`;
-    s+=`<text x="${(x0+x1)/2}" y="${y(d.now[1])+26}" text-anchor="middle" font-weight="700" fill="${C('--now')}">今年 +${dw}pt</text>`;}
+  const xs=[];for(let i=from;i<N;i++)xs.push(i);
+  const v26=xs.map(i=>day(m,'26',i)),v25=xs.map(i=>day(m,'25',i));
+  const all=[...v26,...v25],lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.08;
+  const L=44,R=10,T=14,B=24;
+  const x=i=>L+(W-L-R)*(i-from)/(N-1-from),y=v=>T+(H-T-B)*(1-(v-(lo-pad))/((hi+pad)-(lo-pad)));
+  let s='';
+  const band=(r,c)=>{const a=Math.max(r[0],from);s+=`<rect x="${x(a)-3}" y="${T-6}" width="${x(r[1])-x(a)+6}" height="${H-B-T+6}" fill="${C(c)}"/>`};
+  band(P.B,'--bandB');band(P.C,'--bandC');
+  const ticks=4;for(let t=0;t<=ticks;t++){const v=lo-pad+((hi+pad)-(lo-pad))*t/ticks;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${C('--line')}" stroke-width="1"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${C('--mut')}">${m.u==='%'?v.toFixed(0)+'%':m.u==='秒'?Math.round(v):v>100?Math.round(v/100)/10+'k':v.toFixed(1)}</text>`}
+  xs.forEach(i=>{if((i-from)%7===0||i===N-1)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===N-1?'end':i===from?'start':'middle'}" font-size="11" fill="${C('--mut')}">${D.days[i]}</text>`});
+  const i18=I('11/18');if(i18>from)s+=`<line x1="${x(i18)}" x2="${x(i18)}" y1="${T-6}" y2="${H-B}" stroke="${C('--mut')}" stroke-dasharray="3 3"/>`;
+  const ir=I('12/02');s+=`<line x1="${x(ir)}" x2="${x(ir)}" y1="${T-8}" y2="${H-B}" stroke="${C('--ink')}" stroke-width="1.5"/><text x="${x(ir)-4}" y="${T}" text-anchor="end" font-size="11">リリース</text>`;
+  const path=(v,c,w,dash)=>`<polyline fill="none" stroke="${C(c)}" stroke-width="${w}" ${dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" points="${v.map((q,j)=>x(xs[j])+','+y(q)).join(' ')}"/>`;
+  s+=path(v25,'--ly',2,true)+path(v26,'--now',2.5,false);
+  v26.forEach((q,j)=>s+=`<circle cx="${x(xs[j])}" cy="${y(q)}" r="2.5" fill="${C('--now')}"/>`);
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
 }
-document.getElementById('multi').innerHTML=metrics.map((m,i)=>`<div class="card"><div class="net"><h3>${m.name}</h3><span class="badge ${m.good?'b-good':'b-bad'}">${m.good?'良い方向':'要確認'}</span></div><b style="font:600 26px Outfit,sans-serif" class="${m.good?'up':'dn'}">${m.net}</b><div class="mini" id="m${i}"></div></div>`).join('');
-const mx=Math.max(...speed.map(s=>s.b),...speed.map(s=>s.a));
+const speed=[{name:'カテゴリー1ページ目',b:1.49,a:0.394},{name:'カテゴリー2ページ目',b:1.86,a:1.4},{name:'検索の API 応答',b:3.55,a:3.07},{name:'カテゴリー絞り込みあり',b:3.45,a:3.77}];
+const mx=Math.max(...speed.map(s=>Math.max(s.a,s.b)));
 document.getElementById('speed').innerHTML=speed.map(s=>`<div class="sp"><h3>${s.name}</h3>
-<div class="bar"><span>改善前</span><div style="width:${s.b/mx*100}%;background:var(--ly)"></div><em>${s.b}秒</em></div>
-<div class="bar"><span>改善後</span><div style="width:${s.a/mx*100}%;background:var(--now)"></div><em>${s.a<1?Math.round(s.a*1000)+'ms':s.a+'秒'}</em></div></div>`).join('');
-const draw=()=>{slope(document.getElementById('main'),mainData,'%',true);metrics.forEach((m,i)=>slope(document.getElementById('m'+i),m,m.u,false));};
-const ro=new ResizeObserver(draw);ro.observe(document.body);
+<div class="bar"><span>改善前</span><div class="track"><div style="width:${s.b/mx*100}%;background:var(--ly)"></div></div><em>${s.b}秒</em></div>
+<div class="bar"><span>改善後</span><div class="track"><div style="width:${s.a/mx*100}%;background:var(--now)"></div></div><em>${s.a<1?Math.round(s.a*1000)+'ms':s.a+'秒'}</em></div></div>`).join('');
+const draw=()=>{['bn','du','pp','ac1'].forEach(k=>ts(document.getElementById('t_'+k),M[k],0));G.forEach((g,gi)=>ts(document.getElementById('g'+gi),M[g.chart],I('11/18')));};
+new ResizeObserver(draw).observe(document.body);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 draw();
